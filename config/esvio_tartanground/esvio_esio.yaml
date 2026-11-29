@@ -1,0 +1,226 @@
+%YAML:1.0
+# ESIO ablation (event + IMU, no images). Differs from esvio.yaml in this folder in two lines:
+#   system_mode: 1 -> 0   (estimator never opens the image stream; stereo_esio_estimator)
+#   loop_closure: 1 -> 0  (pose_graph subscribes to images via loop_closure_topic)
+# Everything else (calibration, extrinsics, IMU noise, max_cnt, freq, max_solver_time) is
+# identical to the ESVIO arm (single-variable ablation).
+# Metric: esvio_result_no_loop.csv, written by the estimator in both arms, independent of
+# loop closure.
+
+# =============================================================================
+# ESVIO config for TartanGround (Downtown / Data_anymal / P2000)
+#
+# Source data: 640x640 @ 10 Hz camera, 100 Hz IMU, no event data.
+# Events synthesized with esim_py via tools/tartanground/tartanground_to_events.py
+# (threshold 0.70 -> 5.21 events/px/s, TartanAir V2 reference 5.22).
+#
+# All geometric values below were measured on this trajectory, not copied.
+# Method noted above each block.
+# =============================================================================
+
+#common parameters
+imu_topic: "/tartanair/imu"
+
+event_left_topic: "/tartanair/left/events"
+event_right_topic: "/tartanair/right/events"
+
+image_left_topic: "/tartanair/left/image_raw"
+image_right_topic: "/tartanair/right/image_raw"
+# Topic names are /tartanair/* because tools/tartanair/tartanair_to_bag.py is reused.
+
+system_mode: 0 # 0 for ESIO, 1 for ESVIO  <- ABLATION
+
+output_path: "/runs/_scratch"
+
+###########################################################################################################################
+
+#camera calibration
+cam_left_calib: "cam0_esvio.yaml"
+cam_right_calib: "cam1_esvio.yaml"
+
+#event calibration
+event_left_calib: "event0_esvio.yaml"
+event_right_calib: "event1_esvio.yaml"
+
+image_width: 640
+image_height: 640
+
+event_width: 640
+event_height: 640
+
+###########################################################################################################################
+# IMU <-> left camera
+#
+# TRANSLATION: measured. imu/pos_global.npy vs pose_lcam_front.txt with exact time alignment
+# (cam_time[i] == imu_time[10i]): mean diff 0.000001 m, max 0.000008 m -> same point.
+#
+# ROTATION: uncertain -> estimate_extrinsic 1.
+# imu/ori_global.npy (Euler, 3 cols) vs camera quaternion: means near zero (roll -0.74,
+# pitch +0.16, yaw +0.01 deg) but unexplained 1.5-2.6 deg spread (max 14.4). Not a timing
+# error (persists with exact alignment), camera not stabilized (camera roll/pitch std
+# 0.81/1.44 vs body 1.04/1.27 -> rigidly mounted). Likely a different Euler order/convention
+# in ori_global; left to ESVIO to estimate.
+#
+# Matrix below is an INITIAL GUESS (refined by estimate_extrinsic 1).
+# Camera looks along body +x (vel_body 99 % x, 1.178 m/s), right camera at body +y.
+# Optical frame (x right, y down, z fwd):
+#     x_opt = y_body,  y_opt = z_body,  z_opt = x_body
+# Same permutation as found empirically for TartanAir.
+
+estimate_extrinsic: 1   # 1 = optimize from initial guess (rotation uncertain)
+
+extrinsicRotation: !!opencv-matrix
+   rows: 3
+   cols: 3
+   dt: d
+   data: [0.0, 1.0, 0.0,
+          0.0, 0.0, 1.0,
+          1.0, 0.0, 0.0]
+extrinsicTranslation: !!opencv-matrix
+   rows: 3
+   cols: 1
+   dt: d
+   data: [0.0, 0.0, 0.0]
+
+extrinsicRotation_event: !!opencv-matrix
+   rows: 3
+   cols: 3
+   dt: d
+   data: [0.0, 1.0, 0.0,
+          0.0, 0.0, 1.0,
+          1.0, 0.0, 0.0]
+extrinsicTranslation_event: !!opencv-matrix
+   rows: 3
+   cols: 1
+   dt: d
+   data: [0.0, 0.0, 0.0]
+
+T_camera_imu: 1
+T_event_imu: 1
+
+###########################################################################################################################
+# Stereo: right <-> left camera
+#
+# All measured (not copied from TartanAir), same result:
+#
+#  * BASELINE: pose_lcam_front - pose_rcam_front = 0.2500 m,
+#    std 0.000003 m (constant over 1293 samples).
+#  * RECTIFIED: mean rotation difference 0.0153 deg  =>  Rrl = I.
+#    Checked on images: ORB matches mean dy 0.00 px (4 frames, 300 matches/frame).
+#  * SIDE: right camera at body +y ([0, +0.2500, 0], std 3 um).
+#    Checked on images: points shift dx = -2.79 px in rcam -> rcam is the optical RIGHT
+#    camera (standard stereo). Sign therefore same as TartanAir.
+#
+# Pitfall: wrong signs in this block made TartanAir GothicIsland P007 diverge to 31 km;
+# values here are cross-checked against images.
+
+Rrl: !!opencv-matrix
+   rows: 3
+   cols: 3
+   dt: d
+   data: [1.0, 0.0, 0.0,
+          0.0, 1.0, 0.0,
+          0.0, 0.0, 1.0]
+
+Trl: !!opencv-matrix
+   rows: 3
+   cols: 1
+   dt: d
+   data: [-0.25, 0.0, 0.0]
+
+body_T_cam1: !!opencv-matrix # right camera -> imu (imu == left camera)
+   rows: 4
+   cols: 4
+   dt: d
+   data: [0.0, 0.0, 1.0, 0.0,
+          1.0, 0.0, 0.0, 0.25,
+          0.0, 1.0, 0.0, 0.0,
+          0.0, 0.0, 0.0, 1.0]
+
+Rrl_event: !!opencv-matrix
+   rows: 3
+   cols: 3
+   dt: d
+   data: [1.0, 0.0, 0.0,
+          0.0, 1.0, 0.0,
+          0.0, 0.0, 1.0]
+
+Trl_event: !!opencv-matrix
+   rows: 3
+   cols: 1
+   dt: d
+   data: [-0.25, 0.0, 0.0]
+
+body_T_event1: !!opencv-matrix # right event camera -> imu
+   rows: 4
+   cols: 4
+   dt: d
+   data: [0.0, 0.0, 1.0, 0.0,
+          1.0, 0.0, 0.0, 0.25,
+          0.0, 1.0, 0.0, 0.0,
+          0.0, 0.0, 0.0, 1.0]
+
+###########################################################################################################################
+#time surface map
+ignore_polarity: 0
+decay_ms: 20
+median_blur_kernel_size: 0
+feature_filter_threshold: 0.01
+
+#feature tracker parameters
+TS_LK_threshold: 128.0
+max_cnt: 150
+max_cnt_img: 150
+min_dist: 10
+min_dist_img: 10
+freq: 15
+F_threshold: 1.0
+show_track: 1
+flow_back: 1
+equalize: 0
+fisheye: 0
+Num_of_thread: 2
+
+Do_motion_correction: 1
+
+###########################################################################################################################
+#optimization parameters
+max_solver_time: 0.04
+max_num_iterations: 8
+keyframe_parallax: 10.0
+
+###########################################################################################################################
+# IMU noise: MVSEC defaults, on purpose.
+# TartanGround IMU is synthetic (like TartanAir): acc_nograv mean 0.010 m/s^2, nearly
+# noise-free. Do not shrink these to the true noise: in VINS/ESVIO they are the optimizer
+# weights of the IMU preintegration residual; tiny values make the solver trust the IMU almost
+# absolutely and ignore visual/event constraints (on TartanAir: 31 km divergence in 107 s).
+acc_n: 0.1
+gyr_n: 0.025
+acc_w: 0.001
+gyr_w: 2.0e-5
+g_norm: 9.8
+# Gravity measured: acc.npy mean [0.053, 0.067, -9.797], norm 9.797 -> g_norm 9.8 correct.
+
+###########################################################################################################################
+#unsynchronization parameters
+estimate_td: 0                      # synthetic data; cam_time and imu_time exactly aligned
+td: 0.0
+
+#rolling shutter parameters
+rolling_shutter: 0
+rolling_shutter_tr: 0
+
+###########################################################################################################################
+#loop closure parameters
+loop_closure: 0                    # off for the ablation (see header)
+
+loop_closure_topic: "/tartanair/left/image_raw"
+load_previous_pose_graph: 0
+fast_relocalization: 0
+
+#visualization parameters
+save_image: 1
+visualize_imu_forward: 1
+visualize_camera_size: 0.4
+save_loop_match: 0

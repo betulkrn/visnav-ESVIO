@@ -1,0 +1,66 @@
+# container: esvio   image: sha256:d37498520332386c7b65f7bc8e79305a272579a94b22bbea1c869ff755b1468f   date: 2026-11-21T07:23:52Z
+## docker diff (A=added C=changed D=deleted),     1104 lines
+ 405 /root/.ros/log
+ 366 /opt/esim_build/esim_py
+  86 /usr/local/lib
+  73 /usr/local/include
+  26 /root/.cache/pip
+  14 /catkin_ws_dvs/.catkin_tools/profiles
+  12 /usr/local/share
+  12 /catkin_ws_dvs/logs/pose_graph
+  12 /catkin_ws_dvs/logs/feature_tracker
+  12 /catkin_ws_dvs/logs/esvio_estimator
+  12 /catkin_ws_dvs/logs/dvs_msgs
+  12 /catkin_ws_dvs/logs/camera_model
+   4 /catkin_ws_dvs/src/ESVIO
+   2 /usr/local/bin
+   2 /tmp/det/EXP-0006-gothic-headless2
+   2 /tmp/det/EXP-0005-gothic-rviz-99pct
+   2 /tmp/det/EXP-0004-gothic-tightimu-diverged
+   2 /tmp/det/EXP-0003-gothic-badextrinsic
+   1 /ws
+   1 /usr/local
+   1 /usr
+   1 /tmp/xvfb.log
+   1 /tmp/x11vnc.log
+   1 /tmp/th_vs_motion.py
+   1 /tmp/t/gt_f1.tum
+   1 /tmp/t/gt.tum
+   1 /tmp/t/est.tum
+   1 /tmp/t.mp4
+   1 /tmp/t
+   1 /tmp/sweep_h5.py
+   1 /tmp/novnc.log
+   1 /tmp/inspect_inputs.py
+   1 /tmp/gui_start.log
+   1 /tmp/fluxbox.log
+   1 /tmp/findslow.py
+   1 /tmp/ex.py
+   1 /tmp/det/gt.tum
+   1 /tmp/det
+   1 /tmp/check_gravity.py
+   1 /tmp/.X99-lock
+   1 /tmp/.X11-unix/X99
+   1 /tmp/.X11-unix
+   1 /tmp
+   1 /runs
+   1 /root/.vnc/passwd
+   1 /root/.vnc
+   1 /root/.rviz/persistent_settings
+   1 /root/.rviz
+   1 /root/.ros/rospack_cache_11748101585043729019
+   1 /root/.ros/roscore-11311.pid
+   1 /root/.ros
+   1 /root/.cache
+   1 /root
+   1 /opt/esim_build
+   1 /opt
+   1 /data
+   1 /catkin_ws_dvs/src
+   1 /catkin_ws_dvs/logs
+   1 /catkin_ws_dvs/devel/.built_by
+   1 /catkin_ws_dvs/devel
+## potentially sensitive paths
+(none)
+## personal traces in text files under /root and /home (name, /Users/, e-mail, token pattern)
+## size: /root= 69M  /tmp=2.3M

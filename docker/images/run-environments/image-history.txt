@@ -1,0 +1,26 @@
+######## esvio-wp1:baseline  (source container: esvio)
+Id:              sha256:0b22e8f2520f4b56a80fbe5b4a0dfa0e84f8b3e8a42b8e8c977a58240f12657d
+Created:         2026-11-20T18:17:53.970278054Z
+Parent (inspect): sha256:d37498520332386c7b65f7bc8e79305a272579a94b22bbea1c869ff755b1468f
+Container image:   sha256:d37498520332386c7b65f7bc8e79305a272579a94b22bbea1c869ff755b1468f
+Image tags:        esvio:noetic-gui
+-- docker history (top 12 layers)
+sha256:0b22e8f2520f4b56a80fbe5b4a0dfa0e84f8b3e8a42b8e8c977a58240f12657d  2026-11-20T21:17:53+03:00  25.7MB  /bin/bash -l
+sha256:d37498520332386c7b65f7bc8e79305a272579a94b22bbea1c869ff755b1468f  2026-09-10T12:44:58+03:00  10MB  /bin/bash -l
+sha256:2acdda4569f9b90563dc86386d252dbd4ef61e08aae220227efa08ed606d3883  2026-09-01T23:31:10+03:00  59.2MB  /bin/bash -l
+sha256:ed1ee8d11f91b4e17595ced5afc07c3b8446144fe3d189d695dc91ae770c3dc0  2026-09-01T13:20:50+03:00  369MB  /bin/bash -l
+sha256:aba24d23e3255c0fc72f56303fa70c166c7c31fc29b7659150a9ef9c2c90be25  2026-05-13T14:34:34+03:00  0B  CMD ["/bin/bash" "-l"]
+<missing>  2026-05-13T14:34:34+03:00  0B  WORKDIR /catkin_ws_dvs
+<missing>  2026-05-13T14:34:34+03:00  3.31kB  RUN |1 DEBIAN_FRONTEND=noninteractive /bin/bash -o pipefail -c echo "source /opt/ros/noetic/setup.bash" >> /root/.bashrc     && echo "source /catkin_ws_dvs/devel/setup.bash" 
+<missing>  2026-05-13T14:34:34+03:00  1.7GB  RUN |1 DEBIAN_FRONTEND=noninteractive /bin/bash -o pipefail -c /bin/bash -c "source /opt/ros/noetic/setup.bash &&     catkin config --init --mkdirs --extend /opt/ros/noetic --
+<missing>  2026-05-13T11:38:54+03:00  0B  WORKDIR /catkin_ws_dvs
+<missing>  2026-05-13T11:38:54+03:00  0B  RUN |1 DEBIAN_FRONTEND=noninteractive /bin/bash -o pipefail -c touch /catkin_ws_dvs/src/ESVIO/dependences/CATKIN_IGNORE # buildkit
+<missing>  2026-05-13T11:26:16+03:00  10.8MB  RUN |1 DEBIAN_FRONTEND=noninteractive /bin/bash -o pipefail -c mkdir -p /opt/ceres-src     && cd /opt/ceres-src     && unzip -q /catkin_ws_dvs/src/ESVIO/dependences/ceres-sol
+<missing>  2026-05-13T11:24:28+03:00  118MB  RUN |1 DEBIAN_FRONTEND=noninteractive /bin/bash -o pipefail -c git clone --recursive --depth 1 https://github.com/arclab-hku/ESVIO.git # buildkit
+
+######## known tags
+esvio-wp1:src  sha256:4c8eb15481deb37c0d07d3873992de36844acd670ec8fdac606aa3d002660ff7  2026-11-21 09:37:51 +0300 +03
+esvio-wp1:baseline  sha256:0b22e8f2520f4b56a80fbe5b4a0dfa0e84f8b3e8a42b8e8c977a58240f12657d  2026-11-20 21:17:53 +0300 +03
+esvio:noetic-esim  sha256:d17dd3be78f341c5bddadd43f77c5e35956729702a62e19508d70f1c4fd90992  2026-09-19 15:41:30 +0300 +03
+esvio:noetic-gui  sha256:d37498520332386c7b65f7bc8e79305a272579a94b22bbea1c869ff755b1468f  2026-09-10 12:44:58 +0300 +03
+esvio:noetic  sha256:aba24d23e3255c0fc72f56303fa70c166c7c31fc29b7659150a9ef9c2c90be25  2026-05-13 14:34:34 +0300 +03

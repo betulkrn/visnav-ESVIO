@@ -1,0 +1,45 @@
+# docker/smoke.sh in esvio-wp1:baseline
+# docker run --rm --platform linux/amd64 -v <package>:/ws:ro esvio-wp1:baseline bash /ws/docker/smoke.sh
+== 1. catkin packages
+  PASS   rospack find camera_model
+  PASS   rospack find esvio_estimator
+  PASS   rospack find feature_tracker
+  PASS   rospack find pose_graph
+  PASS   rospack find dvs_msgs
+== 2. ESVIO binaries
+  PASS   executable nodes: 5
+  PASS   Ceres 1.14 installed
+  PASS   brief_k10L6.bin present
+== 3. Python modules
+  PASS   import rospy         
+  PASS   import rosbag        
+  PASS   import cv_bridge     
+  PASS   import dvs_msgs.msg  
+  PASS   import h5py          3.11.0
+  PASS   import hdf5plugin    5.1.0
+  PASS   import esim_py       
+  PASS   import cv2           4.2.0
+  PASS   import numpy         1.17.4
+  PASS   import matplotlib    3.1.2
+  PASS   import yaml          5.3.1
+== 4. esim_py functional (two synthetic frames)
+  PASS   esim_py event count: 512
+== 5. h5 + Blosc filter
+  PASS   Blosc-compressed h5 write/read
+== 6. GUI stack
+  PASS   Xvfb installed
+  PASS   x11vnc installed
+  PASS   websockify installed
+  PASS   fluxbox installed
+== 6b. evaluation and 12 km tool environments
+  FAIL   evo_ape installed
+  FAIL   huggingface_hub + fsspec HTTP (dataset download)
+  FAIL   python-12km: jsbsim 1.3.3, numpy, pandas
+== 7. Package launch files resolve (roslaunch --nodes)
+  PASS   esvio_mvsec_headless.launch
+  PASS   esvio_tartanair_headless.launch
+  PASS   esvio_tartanground_headless.launch
+== 8. ESVIO marginalization source is upstream
+  PASS   upstream marginalization_factor.h (6 unordered_map)
+
+SMOKE: FAIL

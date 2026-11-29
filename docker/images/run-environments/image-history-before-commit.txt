@@ -1,0 +1,45 @@
+# esvio images and containers on 2026-11-20, before export-images.sh commit (read-only)
+
+######## esvio:noetic
+Id: sha256:aba24d23e3255c0fc72f56303fa70c166c7c31fc29b7659150a9ef9c2c90be25
+Created: 2026-05-13T11:34:34.32476317Z
+Size: 6602961204
+
+Parent: (buildkit; alan yok)
+sha256:aba24d23e3255c0fc72f56303fa70c166c7c31fc29b7659150a9ef9c2c90be25  2026-05-13T14:34:34+03:00  0B  buildkit.dockerfile.v0  CMD ["/bin/bash" "-l"]
+<missing>  2026-05-13T14:34:34+03:00  0B  buildkit.dockerfile.v0  WORKDIR /catkin_ws_dvs
+<missing>  2026-05-13T14:34:34+03:00  3.31kB  buildkit.dockerfile.v0  RUN |1 DEBIAN_FRONTEND=noninteractive /bin/bash -o pipefail -c echo "source /opt/ros/noetic/setup.bash" >> /root/.bashrc     && ec
+<missing>  2026-05-13T14:34:34+03:00  1.7GB  buildkit.dockerfile.v0  RUN |1 DEBIAN_FRONTEND=noninteractive /bin/bash -o pipefail -c /bin/bash -c "source /opt/ros/noetic/setup.bash &&     catkin config
+<missing>  2026-05-13T11:38:54+03:00  0B  buildkit.dockerfile.v0  WORKDIR /catkin_ws_dvs
+<missing>  2026-05-13T11:38:54+03:00  0B  buildkit.dockerfile.v0  RUN |1 DEBIAN_FRONTEND=noninteractive /bin/bash -o pipefail -c touch /catkin_ws_dvs/src/ESVIO/dependences/CATKIN_IGNORE # buildkit
+
+######## esvio:noetic-gui
+Id: sha256:d37498520332386c7b65f7bc8e79305a272579a94b22bbea1c869ff755b1468f
+Created: 2026-09-10T09:44:58.623637836Z
+Size: 7041511688
+Parent: sha256:2acdda4569f9b90563dc86386d252dbd4ef61e08aae220227efa08ed606d3883
+sha256:d37498520332386c7b65f7bc8e79305a272579a94b22bbea1c869ff755b1468f  2026-09-10T12:44:58+03:00  10MB    /bin/bash -l
+sha256:2acdda4569f9b90563dc86386d252dbd4ef61e08aae220227efa08ed606d3883  2026-09-01T23:31:10+03:00  59.2MB    /bin/bash -l
+sha256:ed1ee8d11f91b4e17595ced5afc07c3b8446144fe3d189d695dc91ae770c3dc0  2026-09-01T13:20:50+03:00  369MB    /bin/bash -l
+sha256:aba24d23e3255c0fc72f56303fa70c166c7c31fc29b7659150a9ef9c2c90be25  2026-05-13T14:34:34+03:00  0B  buildkit.dockerfile.v0  CMD ["/bin/bash" "-l"]
+<missing>  2026-05-13T14:34:34+03:00  0B  buildkit.dockerfile.v0  WORKDIR /catkin_ws_dvs
+<missing>  2026-05-13T14:34:34+03:00  3.31kB  buildkit.dockerfile.v0  RUN |1 DEBIAN_FRONTEND=noninteractive /bin/bash -o pipefail -c echo "source /opt/ros/noetic/setup.bash" >> /root/.bashrc     && ec
+
+######## esvio:noetic-esim
+Id: sha256:d17dd3be78f341c5bddadd43f77c5e35956729702a62e19508d70f1c4fd90992
+Created: 2026-09-19T12:41:30.304154966Z
+Size: 7054599738
+Parent: sha256:d37498520332386c7b65f7bc8e79305a272579a94b22bbea1c869ff755b1468f
+sha256:d17dd3be78f341c5bddadd43f77c5e35956729702a62e19508d70f1c4fd90992  2026-09-19T15:41:30+03:00  13.1MB    /bin/bash -l
+sha256:d37498520332386c7b65f7bc8e79305a272579a94b22bbea1c869ff755b1468f  2026-09-10T12:44:58+03:00  10MB    /bin/bash -l
+sha256:2acdda4569f9b90563dc86386d252dbd4ef61e08aae220227efa08ed606d3883  2026-09-01T23:31:10+03:00  59.2MB    /bin/bash -l
+sha256:ed1ee8d11f91b4e17595ced5afc07c3b8446144fe3d189d695dc91ae770c3dc0  2026-09-01T13:20:50+03:00  369MB    /bin/bash -l
+sha256:aba24d23e3255c0fc72f56303fa70c166c7c31fc29b7659150a9ef9c2c90be25  2026-05-13T14:34:34+03:00  0B  buildkit.dockerfile.v0  CMD ["/bin/bash" "-l"]
+<missing>  2026-05-13T14:34:34+03:00  0B  buildkit.dockerfile.v0  WORKDIR /catkin_ws_dvs
+
+######## konteynerler
+/esvio  id=b1a659ac5dc18fae653ffc76d69f63b8ba67b5dd27de9535edc66a93ee4b98cb  image=sha256:d37498520332386c7b65f7bc8e79305a272579a94b22bbea1c869ff755b1468f  created=2026-09-10T10:10:12.263996509Z  restart=no
+
+######## taban imaj
+
+Error response from daemon: No such image: osrf/ros:noetic-desktop-full

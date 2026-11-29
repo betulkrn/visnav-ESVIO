@@ -1,0 +1,316 @@
+# Rerun manifest: single source for every run.
+#
+# Usage:
+#   bash experiments/campaigns/rerun.sh <key>        # single run
+#   bash experiments/campaigns/rerun_all.sh <group>  # mvsec | tartanair | tartanground | all
+#
+# Paths are container paths (docker/run.sh mounts):
+#   /ws = 20-code/esvio-ws, /data = 30-data (00-raw and 30-external read-only), /runs = 40-runs
+#
+# Fields:
+#   key          run id; EXP-ID is derived from it (EXP-<date>-<key>[-rN])
+#   group        rerun_all.sh group
+#   dataset      mvsec | tartanair | tartanground  (selects the evaluation path)
+#   bag          rosbag played into ESVIO
+#   rate         rosbag play rate (kept low if the emulated container cannot keep up)
+#   launch       roslaunch file
+#   runner       headless (default, run_esvio.sh) | rviz (start_gui.sh + run_esvio_rviz.sh)
+#   gt_bag       MVSEC: separate ground-truth bag
+#   gt_pose      TartanAir/TartanGround: pose_<cam>.txt
+#   gt_times     TartanAir/TartanGround: imu/cam_time.npy  (one row per pose line)
+#   epoch        epoch offset used when building the bag (tartanair_to_bag.py default)
+#   repeats      number of repetitions (>1 appends -r1/-r2/... to the EXP-ID)
+#   previous     earlier run folder to compare against (null if none)
+#   previous_ate earlier number with its source ("none" is a valid answer)
+#   events_ct    contrast threshold C used when events are SYNTHESIZED. Omitted for real
+#                (MVSEC) or dataset-native (TartanAir V2) events; RESULTS.md then prints
+#                "real" / "native". Keeps arms of the same sequence built with different C
+#                distinguishable in tables.
+
+defaults:
+  container: esvio
+  repo: /ws
+  runs_root: /runs
+  epoch: 1735689600.0
+
+runs:
+  # ---------------------------------------------------------------- MVSEC
+  - key: mvsec-f1-esvio
+    group: mvsec
+    dataset: mvsec
+    bag: /data/30-external/mvsec/indoor_flying1_data.bag
+    rate: 0.3
+    launch: /ws/launch/esvio_mvsec_headless.launch
+    gt_bag: /data/30-external/mvsec/indoor_flying1_gt.bag
+    repeats: 3
+    previous: EXP-0007-mvsec-flying1-phd-layout
+    previous_ate: "APE RMSE 0.390 m (~1.59% of path) -- only in an earlier written note; no ATE output in the run folder"
+
+  - key: mvsec-f2-esvio
+    group: mvsec
+    dataset: mvsec
+    bag: /data/30-external/mvsec/indoor_flying2_data.bag
+    rate: 0.3
+    launch: /ws/launch/esvio_mvsec_headless.launch
+    gt_bag: /data/30-external/mvsec/indoor_flying2_gt.bag
+    repeats: 3
+    previous: null
+    previous_ate: "APE RMSE 0.940 m, 1129 poses, 29.3 m path (2026-08-28) -- run folder DOES NOT EXIST, only in an earlier written note"
+
+  - key: mvsec-f1-esio
+    group: mvsec
+    dataset: mvsec
+    bag: /data/30-external/mvsec/indoor_flying1_data.bag
+    rate: 0.3
+    launch: /ws/launch/esvio_mvsec_esio_headless.launch
+    gt_bag: /data/30-external/mvsec/indoor_flying1_gt.bag
+    repeats: 3
+    previous: null
+    previous_ate: "none -- ablation run for the first time (EXP-2026-09-28-04 arm 3a)"
+
+  # ----------------------------------------------------------- TartanAir V2
+  # ta-archviz-p000 excluded: only 11.5 s / 116 frames, and ESVIO init takes ~4.5-4.8 s,
+  # leaving ~7 s of trajectory (ATE not meaningful). Event density 17.27 ev/px/s vs 5.22 for
+  # gothic (see docs/tartanair-event-format.md). Bag kept for possible init studies.
+  - key: ta-gothic-p007
+    group: tartanair
+    dataset: tartanair
+    bag: /data/20-processed/tartanair/gothicisland-p007.bag
+    rate: 0.3
+    launch: /ws/launch/esvio_tartanair_headless.launch
+    gt_pose: /data/10-interim/tartanair/gothicisland-p007/pose_lcam_front.txt
+    gt_times: /data/10-interim/tartanair/gothicisland-p007/imu/cam_time.npy
+    repeats: 3
+    previous: EXP-0006-gothic-headless2
+    previous_ate: "SE3 ATE RMSE 0.26 m (0.11% of path), path ratio 0.999 -- recomputed with scripts/ate.py on 2026-09-30"
+
+
+  # --- ESIO ablation, second arm: upstream ESIO settings ----
+  - key: mvsec-f1-esio-upstream
+    group: mvsec
+    dataset: mvsec
+    bag: /data/30-external/mvsec/indoor_flying1_data.bag
+    rate: 0.3
+    launch: /ws/launch/esvio_mvsec_esio_upstream_headless.launch
+    gt_bag: /data/30-external/mvsec/indoor_flying1_gt.bag
+    repeats: 3
+    previous: null
+    previous_ate: "none -- mvsec-f1-esio failed to initialize with the ESVIO settings (global SFM failed, 13 inliers); this arm asks the same question with the upstream esio.yaml settings"
+
+  # --- RViz A/B: same rate as headless (a 0.3 vs 0.2 comparison would be invalid).
+  #     One run per sequence.
+  - key: mvsec-f1-rviz
+    group: rviz
+    dataset: mvsec
+    runner: rviz
+    bag: /data/30-external/mvsec/indoor_flying1_data.bag
+    rate: 0.3
+    launch: /ws/launch/esvio_mvsec_rviz.launch
+    gt_bag: /data/30-external/mvsec/indoor_flying1_gt.bag
+    repeats: 1
+    previous: null
+    previous_ate: "compare: mvsec-f1-esvio (headless, same rate, n=3 range)"
+
+  - key: mvsec-f2-rviz
+    group: rviz
+    dataset: mvsec
+    runner: rviz
+    bag: /data/30-external/mvsec/indoor_flying2_data.bag
+    rate: 0.3
+    launch: /ws/launch/esvio_mvsec_rviz.launch
+    gt_bag: /data/30-external/mvsec/indoor_flying2_gt.bag
+    repeats: 1
+    previous: null
+    previous_ate: "compare: mvsec-f2-esvio (headless, same rate, n=3 range)"
+
+  - key: ta-gothic-rviz
+    group: rviz
+    dataset: tartanair
+    runner: rviz
+    bag: /data/20-processed/tartanair/gothicisland-p007.bag
+    rate: 0.3
+    launch: /ws/launch/esvio_tartanair_rviz.launch
+    gt_pose: /data/10-interim/tartanair/gothicisland-p007/pose_lcam_front.txt
+    gt_times: /data/10-interim/tartanair/gothicisland-p007/imu/cam_time.npy
+    repeats: 1
+    previous: null
+    previous_ate: "compare: ta-gothic-p007 (headless, same rate, n=3 range)"
+
+
+  # --- Determinism test 1: max_solver_time wall-clock budget disabled ---
+  - key: mvsec-f1-longsolver
+    group: determinism
+    dataset: mvsec
+    bag: /data/30-external/mvsec/indoor_flying1_data.bag
+    rate: 0.3
+    launch: /ws/launch/esvio_mvsec_longsolver_headless.launch
+    gt_bag: /data/30-external/mvsec/indoor_flying1_gt.bag
+    repeats: 2
+    previous: null
+    previous_ate: "compare: mvsec-f1-esvio 30 Sep campaign (max_solver_time 0.04, same rate) -> 0.454 / 0.435 / 0.551 m, spread 1.27x"
+
+
+  # --- Determinism test 3: feedback race disabled -----------------------------
+  # Race in feature_tracker/src/stereo_event_tracker_node.cpp:208
+  #     if(!odom_buffer_.empty()){ temp_v = odom_buffer_.front()->...; pop(); }
+  # The event tracker takes the velocity for motion correction from the back end and matches
+  # by "whatever is in the queue", not by timestamp: a wall-clock race between two nodes with
+  # output -> input feedback.
+  # This arm disables that path (Do_motion_correction: 0). Single variable; bag, rate,
+  # calibration, GT identical to mvsec-f1-esvio.
+  #   spread collapses -> race confirmed as source
+  #   spread remains   -> source elsewhere
+  # Diagnostic, not a fix: accuracy may drop; the metric is spread across repeats, not ATE.
+  - key: mvsec-f1-nomc
+    group: determinism
+    dataset: mvsec
+    bag: /data/30-external/mvsec/indoor_flying1_data.bag
+    rate: 0.3
+    launch: /ws/launch/esvio_mvsec_nomc_headless.launch
+    gt_bag: /data/30-external/mvsec/indoor_flying1_gt.bag
+    repeats: 3
+    previous: EXP-2026-09-30-mvsec-f1-esvio
+    previous_ate: "comparison arm mvsec-f1-esvio (Do_motion_correction 1, same bag/rate, n=3) -> SE3 0.4543 / 0.4354 / 0.5512 m, spread 1.27x, 980/980/980 poses"
+
+  # --- Determinism test 2: slower playback (system unchanged) -----------------
+  # Tests whether data arrival timing causes the spread: rosbag play publishes on wall clock,
+  # four async nodes, event tracker coupled to estimator odometry via feedback.
+  # Standard esvio.yaml; compare directly with mvsec-f1-esvio (rate 0.3).
+  - key: mvsec-f1-rate005
+    group: determinism
+    dataset: mvsec
+    bag: /data/30-external/mvsec/indoor_flying1_data.bag
+    rate: 0.05
+    launch: /ws/launch/esvio_mvsec_headless.launch
+    gt_bag: /data/30-external/mvsec/indoor_flying1_gt.bag
+    repeats: 2
+    previous: null
+    previous_ate: "compare: mvsec-f1-esvio rate 0.3 (30 Sep) -> 0.454/0.435/0.551 m (1.27x); mvsec-f1-longsolver rate 0.3 -> 0.514/0.429 m (1.20x)"
+
+  # ESIM validation: same sequence, config, rate as ta-gothic-p007 (native events); only the
+  # bag differs: events synthesized with esim_py from 10 Hz frames, contrast threshold fitted
+  # to the native event count. Question: is ESVIO accuracy preserved with synthetic events?
+  - key: ta-gothic-p007-esim
+    group: tartanair
+    dataset: tartanair
+    bag: /data/20-processed/tartanair/gothicisland-p007-esim.bag
+    events_ct: 0.8922        # from 10 Hz frames, fitted to native event count
+    rate: 0.3
+    launch: /ws/launch/esvio_tartanair_headless.launch
+    gt_pose: /data/10-interim/tartanair/gothicisland-p007/pose_lcam_front.txt
+    gt_times: /data/10-interim/tartanair/gothicisland-p007/imu/cam_time.npy
+    repeats: 3
+    previous: EXP-2026-09-30-ta-gothic-p007
+    previous_ate: "native arm SE3 0.259/0.256/0.260 m (0.11% of path, n=3) -- baseline for comparison"
+
+  # ---------------------------------------------------------- TartanGround
+  - key: tg-esvio-r03
+    group: tartanground
+    dataset: tartanground
+    bag: /data/20-processed/tartanground/downtown-p2000.bag
+    events_ct: 1.03          # synthesized events (ESIM)
+    rate: 0.3
+    launch: /ws/launch/esvio_tartanground_headless.launch
+    gt_pose: /data/10-interim/tartanground/downtown-p2000/pose_lcam_front.txt
+    gt_times: /data/10-interim/tartanground/downtown-p2000/imu/cam_time.npy
+    repeats: 3
+    previous: EXP-2026-09-28-02/r1
+    previous_ate: "2026-09-28 (n=3): SE3 0.85% / 1.97% / 5.83%, spread 6.85x -- recomputed on 2026-10-01 with the SAME evo pipeline, identical output; so the difference does not come from the measurement pipeline"
+
+  - key: tg-esvio-r01
+    group: tartanground
+    dataset: tartanground
+    bag: /data/20-processed/tartanground/downtown-p2000.bag
+    events_ct: 1.03          # synthesized events (ESIM)
+    rate: 0.1
+    launch: /ws/launch/esvio_tartanground_headless.launch
+    gt_pose: /data/10-interim/tartanground/downtown-p2000/pose_lcam_front.txt
+    gt_times: /data/10-interim/tartanground/downtown-p2000/imu/cam_time.npy
+    repeats: 3
+    previous: null
+    previous_ate: "none -- tests whether the spread comes from the emulation falling behind"
+
+  # Load A/B, clean arm: config, bag, rate, launch, GT identical to tg-esvio-r03; only
+  # difference is an idle machine (tests whether the 6.85x spread comes from CPU starvation).
+  - key: tg-esvio-r03b
+    group: tartanground
+    dataset: tartanground
+    bag: /data/20-processed/tartanground/downtown-p2000.bag
+    events_ct: 1.03
+    rate: 0.3
+    launch: /ws/launch/esvio_tartanground_headless.launch
+    gt_pose: /data/10-interim/tartanground/downtown-p2000/pose_lcam_front.txt
+    gt_times: /data/10-interim/tartanground/downtown-p2000/imu/cam_time.npy
+    repeats: 3
+    previous: EXP-2026-10-01-tg-esvio-r03
+    previous_ate: "loaded machine, same day: SE3 1.09% / 0.75% / 0.98% (spread 1.45x); 2026-09-28: 0.85% / 1.97% / 5.83% (6.85x)"
+
+  # Realistic contrast threshold arm. Single variable: events synthesized with C = 0.50
+  # (current arm C = 1.03). Config, rate, launch, GT identical to tg-esvio-r03.
+  # Why not 0.20 (closest to datasheets: DAVIS346 OFF 0.203, IMX636 0.223): on this sequence
+  # 0.20 gives ~40 ev/px/s, 18x MVSEC DAVIS346 (2.18) and 7.7x TartanAir gothic (5.22).
+  # Threshold is a sensor property, density is sensor x scene x motion; at 10 Hz inter-frame
+  # shift is large (median 5.86, p95 28.11 px) and ESIM turns all of it into events.
+  # 0.50: upper end of the IJRR effective range (0.2-0.5), inside TartanAir's documented
+  # 0.2-1.0, density ~12.8 between TartanAir gothic (5.22) and archviz (17.27).
+  - key: tg-esvio-ct050-r03
+    group: tartanground
+    dataset: tartanground
+    bag: /data/20-processed/tartanground/downtown-p2000-ct050.bag
+    events_ct: 0.50
+    rate: 0.3
+    launch: /ws/launch/esvio_tartanground_headless.launch
+    gt_pose: /data/10-interim/tartanground/downtown-p2000/pose_lcam_front.txt
+    gt_times: /data/10-interim/tartanground/downtown-p2000/imu/cam_time.npy
+    repeats: 5
+    previous: null
+    previous_ate: "none -- matched baseline tg-esvio-r03d (SAME window, C = 1.03)"
+
+  # Matched baseline for the C comparison. Separate campaigns of the same config gave mean
+  # 1.34 m vs 7.04 m (n=3+3), so comparing against the n=9 pool (0.75-8.98 %) is not
+  # discriminative. Run in the same window as ct050, alternating, same machine state; compare
+  # only these two arms. n=5 because the n=3 worst/best ratio ranges 1.45x-6.85x.
+  - key: tg-esvio-r03d
+    group: tartanground
+    dataset: tartanground
+    bag: /data/20-processed/tartanground/downtown-p2000.bag
+    events_ct: 1.03
+    rate: 0.3
+    launch: /ws/launch/esvio_tartanground_headless.launch
+    gt_pose: /data/10-interim/tartanground/downtown-p2000/pose_lcam_front.txt
+    gt_times: /data/10-interim/tartanground/downtown-p2000/imu/cam_time.npy
+    repeats: 5
+    previous: EXP-2026-10-01-tg-esvio-r03b
+    previous_ate: "pooled n=9: 0.75-8.98%, median 1.97% (three separate campaigns, medians 0.98/1.97/3.85)"
+
+  - key: tg-esio-r03
+    group: tartanground
+    dataset: tartanground
+    bag: /data/20-processed/tartanground/downtown-p2000.bag
+    events_ct: 1.03          # synthesized events (ESIM)
+    rate: 0.3
+    launch: /ws/launch/esvio_tartanground_esio_headless.launch
+    gt_pose: /data/10-interim/tartanground/downtown-p2000/pose_lcam_front.txt
+    gt_times: /data/10-interim/tartanground/downtown-p2000/imu/cam_time.npy
+    repeats: 3
+    previous: null
+    previous_ate: "none -- ablation (EXP-2026-09-28-04 arm 3b)"
+
+  # --- Literature gate: rate 0.01 ---------------------------------------------
+  # Does lowering playback rate 0.3 -> 0.01 bring MPE close to the published 0.94 %?
+  # Decision rule fixed before seeing data:
+  #   metric    = evo ape_se3 stats.json "mean" / GT path length (26.72 m) x 100
+  #   statistic = mean of two runs
+  #   threshold = 1.45 % (best single run with the standard config)
+  #   pass -> extend to flying2 + n=3; fail -> report negative result
+  # Known weakness: min-of-3 vs mean-of-2; deliberately strict, pre-registered.
+  - key: mvsec-f1-rate001
+    group: determinism
+    dataset: mvsec
+    bag: /data/30-external/mvsec/indoor_flying1_data.bag
+    rate: 0.01
+    launch: /ws/launch/esvio_mvsec_headless.launch
+    gt_bag: /data/30-external/mvsec/indoor_flying1_gt.bag
+    repeats: 2
+    previous: null
+    previous_ate: "MPE ladder (same config, same metric): rate 0.3 -> 1.50%/1.45%/1.87% (mean 1.61%, band 1.45-1.87); rate 0.05 -> 1.86%/1.83% (mean 1.84%, INSIDE the band, i.e. no improvement DETECTED); published (Chen 2023 Table II, indoor_flying1) 0.94%"

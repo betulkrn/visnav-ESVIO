@@ -1,0 +1,19 @@
+%YAML:1.0
+---
+
+# TartanGround 640x640, 90 deg FOV pinhole cube face.
+# fx = fy = (640/2) / tan(45) = 320,  cx = cy = 320.  No distortion (synthetic render).
+model_type: PINHOLE
+camera_name: camera
+image_width: 640
+image_height: 640
+distortion_parameters:
+   k1: 0.0
+   k2: 0.0
+   p1: 0.0
+   p2: 0.0
+projection_parameters:
+   fx: 320.0
+   fy: 320.0
+   cx: 320.0
+   cy: 320.0

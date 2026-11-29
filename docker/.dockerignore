@@ -1,0 +1,4 @@
+# Build context = docker/; keep image archive and reports out of the build
+images/
+*.sh
+*.py

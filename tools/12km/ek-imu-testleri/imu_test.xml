@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<system name="imu_test">
+ <channel name="imu">
+  <accelerometer name="aX"><axis>X</axis><location unit="IN"><x>-193</x><y>0</y><z>-5.1</z></location><output>imu/ax</output></accelerometer>
+  <accelerometer name="aY"><axis>Y</axis><location unit="IN"><x>-193</x><y>0</y><z>-5.1</z></location><output>imu/ay</output></accelerometer>
+  <accelerometer name="aZ"><axis>Z</axis><location unit="IN"><x>-193</x><y>0</y><z>-5.1</z></location><output>imu/az</output></accelerometer>
+  <accelerometer name="aZ0"><axis>Z</axis><location unit="IN"><x>0</x><y>0</y><z>0</z></location><output>imu/az_origin</output></accelerometer>
+  <gyro name="gX"><axis>X</axis><output>imu/gx</output></gyro>
+  <gyro name="gY"><axis>Y</axis><output>imu/gy</output></gyro>
+  <gyro name="gZ"><axis>Z</axis><output>imu/gz</output></gyro>
+  <gyro name="gXabs"><axis>X</axis><noise distribution="GAUSSIAN" variation="ABSOLUTE">0.01</noise><output>imu/gx_abs</output></gyro>
+  <gyro name="gXpct"><axis>X</axis><noise>0.01</noise><output>imu/gx_pct</output></gyro>
+  <gyro name="gXdrift"><axis>X</axis><drift_rate>0.001</drift_rate><output>imu/gx_drift</output></gyro>
+ </channel>
+</system>

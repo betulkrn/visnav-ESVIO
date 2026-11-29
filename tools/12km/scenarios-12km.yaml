@@ -1,0 +1,42 @@
+# Cruise regime: 12 km altitude, 700 km/h (194.4 m/s).
+# tools/dataset-design/sensor_budget.py --config config/dataset-design/scenarios-12km.yaml
+# Units: length m, angle deg, speed m/s, turn rate deg/s.
+# Assumptions: nadir view, flat ground, 640x480, B = 0.25 m (same as TartanAir stereo).
+
+defaults:
+  width_px: 640
+  height_px: 480
+  fov_deg: 90.0
+  altitude_m: 12000.0
+  work_depth_m: null
+  speed_mps: 194.44         # 700 km/h
+  rate_dps: 1.0            # light turbulence / maneuver order of magnitude
+  baseline_m: 0.25
+  depth_min_m: 11000.0     # nearest ground over rough terrain (~1 km relief)
+  disp_sigma_px: 0.5
+  max_px_shift: 0.5
+  source_fps: 10.0
+
+scenarios:
+  - name: 12km-fov90
+    fov_deg: 90.0
+  - name: 12km-fov60
+    fov_deg: 60.0
+  - name: 12km-fov45
+    fov_deg: 45.0
+  - name: 12km-fov30
+    fov_deg: 30.0
+
+sweeps:
+  - name: fov
+    base: 12km-fov90
+    param: fov_deg
+    values: [90, 60, 45, 30, 20]
+  - name: turn-rate
+    base: 12km-fov30
+    param: rate_dps
+    values: [0, 0.5, 1, 2, 5]
+  - name: baseline
+    base: 12km-fov30
+    param: baseline_m
+    values: [0.25, 1, 5, 20, 40]

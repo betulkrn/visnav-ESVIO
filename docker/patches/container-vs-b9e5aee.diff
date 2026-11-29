@@ -1,0 +1,500 @@
+######## baseline vs b9e5aee
+diff -ruN --exclude=.git --exclude=CATKIN_IGNORE --exclude=build --exclude=devel --exclude=logs upstream/config/esvio/esvio.yaml baseline/config/esvio/esvio.yaml
+--- upstream/config/esvio/esvio.yaml	2026-11-20 21:11:44
++++ baseline/config/esvio/esvio.yaml	2026-06-18 16:19:16
+@@ -10,7 +10,7 @@
+ 
+ system_mode: 1 # 0 for ESIO, 1 for ESVIO
+ 
+-output_path: "/home/cpy/Datasets/output"
++output_path: "/root/esvio_bags/output"
+ 
+ ###########################################################################################################################
+ 
+diff -ruN --exclude=.git --exclude=CATKIN_IGNORE --exclude=build --exclude=devel --exclude=logs upstream/config/esvio_mvsec_flying/esvio.yaml baseline/config/esvio_mvsec_flying/esvio.yaml
+--- upstream/config/esvio_mvsec_flying/esvio.yaml	2026-11-20 21:11:44
++++ baseline/config/esvio_mvsec_flying/esvio.yaml	2026-09-19 15:15:16
+@@ -12,7 +12,7 @@
+ 
+ system_mode: 1 # 0 for ESIO, 1 for ESVIO
+ 
+-output_path: "/home/cpy/Datasets/output"
++output_path: "/runs/EXP-20260919-121516-indoor-flying1-data-rviz"
+ 
+ ###########################################################################################################################
+ 
+diff -ruN --exclude=.git --exclude=CATKIN_IGNORE --exclude=build --exclude=devel --exclude=logs upstream/config/esvio_tartanair/cam0_esvio.yaml baseline/config/esvio_tartanair/cam0_esvio.yaml
+--- upstream/config/esvio_tartanair/cam0_esvio.yaml	1970-01-01 02:00:00
++++ baseline/config/esvio_tartanair/cam0_esvio.yaml	2026-08-31 17:41:49
+@@ -0,0 +1,17 @@
++%YAML:1.0
++---
++
++model_type: PINHOLE
++camera_name: camera
++image_width: 640
++image_height: 640
++distortion_parameters:
++   k1: 0.0
++   k2: 0.0
++   p1: 0.0
++   p2: 0.0
++projection_parameters:
++   fx: 320.0
++   fy: 320.0
++   cx: 320.0
++   cy: 320.0
+diff -ruN --exclude=.git --exclude=CATKIN_IGNORE --exclude=build --exclude=devel --exclude=logs upstream/config/esvio_tartanair/cam1_esvio.yaml baseline/config/esvio_tartanair/cam1_esvio.yaml
+--- upstream/config/esvio_tartanair/cam1_esvio.yaml	1970-01-01 02:00:00
++++ baseline/config/esvio_tartanair/cam1_esvio.yaml	2026-08-31 17:41:56
+@@ -0,0 +1,17 @@
++%YAML:1.0
++---
++
++model_type: PINHOLE
++camera_name: camera
++image_width: 640
++image_height: 640
++distortion_parameters:
++   k1: 0.0
++   k2: 0.0
++   p1: 0.0
++   p2: 0.0
++projection_parameters:
++   fx: 320.0
++   fy: 320.0
++   cx: 320.0
++   cy: 320.0
+diff -ruN --exclude=.git --exclude=CATKIN_IGNORE --exclude=build --exclude=devel --exclude=logs upstream/config/esvio_tartanair/esvio.yaml baseline/config/esvio_tartanair/esvio.yaml
+--- upstream/config/esvio_tartanair/esvio.yaml	1970-01-01 02:00:00
++++ baseline/config/esvio_tartanair/esvio.yaml	2026-09-01 16:25:55
+@@ -0,0 +1,202 @@
++%YAML:1.0
++
++#common parameters
++imu_topic: "/tartanair/imu"
++
++event_left_topic: "/tartanair/left/events"
++event_right_topic: "/tartanair/right/events"
++
++image_left_topic: "/tartanair/left/image_raw"
++image_right_topic: "/tartanair/right/image_raw"
++
++system_mode: 1 # 0 for ESIO, 1 for ESVIO
++
++output_path: "/root/esvio_bags/output"
++
++###########################################################################################################################
++
++#camera calibration
++cam_left_calib: "cam0_esvio.yaml"
++cam_right_calib: "cam1_esvio.yaml"
++
++#event calibration
++event_left_calib: "event0_esvio.yaml"
++event_right_calib: "event1_esvio.yaml"
++
++image_width: 640
++image_height: 640
++
++event_width: 640
++event_height: 640
++
++###########################################################################################################################
++# Transformation between imu and left cam/event
++# TartanAir V2 docs + empirical check (ori_global/pos_global vs left-cam pose, exact to float
++# precision): the IMU frame is IDENTICAL to the left camera frame. Identity/zero below is measured,
++# not assumed.
++
++estimate_extrinsic: 0   # accurate extrinsic known - trust it, don't optimize around it
++
++# NOTE the direction: T_camera_imu/T_event_imu are 1 below, and parameters.cpp then does
++# RIC = eigen_R.inverse(), so THIS matrix must hold R_cam_body ("imu to cam", as the flag's own
++# comment says) and ESVIO inverts it to get the R_body_cam it actually uses. body_T_cam1 further
++# down is NOT inverted, so that one holds R_body_cam -- the two are transposes of each other on
++# purpose. This never mattered while both were identity; with the real permutation it decides
++# whether init converges or lands on a NEGATIVE scale (seen: -0.07 / -0.24).
++# R_cam_body determined empirically, not guessed: brute-forcing all 24 right-handed axis
++# permutations against essential-matrix motion (images) vs pose-file motion (body) over 7 frame
++# pairs picks [[0,1,0],[0,0,1],[1,0,0]] with 2.91 deg rotation / 5.50 deg translation residual,
++# versus 19.9/42.0 for the runner-up.
++extrinsicRotation: !!opencv-matrix
++   rows: 3
++   cols: 3
++   dt: d
++   data: [0.0, 1.0, 0.0,
++          0.0, 0.0, 1.0,
++          1.0, 0.0, 0.0]
++extrinsicTranslation: !!opencv-matrix
++   rows: 3
++   cols: 1
++   dt: d
++   data: [0.0, 0.0, 0.0]
++
++extrinsicRotation_event: !!opencv-matrix
++   rows: 3
++   cols: 3
++   dt: d
++   data: [0.0, 1.0, 0.0,
++          0.0, 0.0, 1.0,
++          1.0, 0.0, 0.0]
++extrinsicTranslation_event: !!opencv-matrix
++   rows: 3
++   cols: 1
++   dt: d
++   data: [0.0, 0.0, 0.0]
++
++T_camera_imu: 1
++T_event_imu: 1
++
++###########################################################################################################################
++# Transformation between right and left camera, left to right.
++# CAREFUL -- two different frames are involved here. TartanAir pose files / imu are in a NED-style
++# BODY frame (x forward, y right, z down; verified: body +z aligns with world-down, cos=0.89).
++# The IMAGES are in the usual OPTICAL frame (x right, y down, z forward). ESVIO wants these
++# extrinsics in the OPTICAL frame, so a fixed axis permutation is required -- NOT identity:
++#     x_opt = y_body,  y_opt = z_body,  z_opt = x_body
++# In the body frame the right camera sits at [0, +0.25, 0] (Rrl==I, rigid to float precision across
++# all samples); expressed optically that baseline is along x, which is confirmed independently by
++# stereo disparity being purely horizontal (dy = 0.00 px, dx up to -17 px over 3 sampled frames).
++# Getting this wrong (identity extrinsics + Trl along y) is what made init settle on scale 0.48 with
++# gravity ~15 deg off and diverge to 31 km on GothicIsland P007.
++
++Rrl: !!opencv-matrix
++   rows: 3
++   cols: 3
++   dt: d
++   data: [1.0, 0.0, 0.0,
++          0.0, 1.0, 0.0,
++          0.0, 0.0, 1.0]
++
++Trl: !!opencv-matrix
++   rows: 3
++   cols: 1
++   dt: d
++   data: [-0.25, 0.0, 0.0]
++
++body_T_cam1: !!opencv-matrix # right camera to imu (imu == left cam here)
++   rows: 4
++   cols: 4
++   dt: d
++   data: [0.0, 0.0, 1.0, 0.0,
++          1.0, 0.0, 0.0, 0.25,
++          0.0, 1.0, 0.0, 0.0,
++          0.0, 0.0, 0.0, 1.0]
++
++Rrl_event: !!opencv-matrix
++   rows: 3
++   cols: 3
++   dt: d
++   data: [1.0, 0.0, 0.0,
++          0.0, 1.0, 0.0,
++          0.0, 0.0, 1.0]
++
++Trl_event: !!opencv-matrix
++   rows: 3
++   cols: 1
++   dt: d
++   data: [-0.25, 0.0, 0.0]
++
++body_T_event1: !!opencv-matrix # right event cam to imu
++   rows: 4
++   cols: 4
++   dt: d
++   data: [0.0, 0.0, 1.0, 0.0,
++          1.0, 0.0, 0.0, 0.25,
++          0.0, 1.0, 0.0, 0.0,
++          0.0, 0.0, 0.0, 1.0]
++
++###########################################################################################################################
++#time surface map
++ignore_polarity: 0
++decay_ms: 20
++median_blur_kernel_size: 0
++feature_filter_threshold: 0.01
++
++#feature tracker parameters
++TS_LK_threshold: 128.0
++max_cnt: 150
++max_cnt_img: 150
++min_dist: 10
++min_dist_img: 10
++freq: 15
++F_threshold: 1.0
++show_track: 1
++flow_back: 1
++equalize: 0
++fisheye: 0
++Num_of_thread: 2
++
++Do_motion_correction: 1
++
++###########################################################################################################################
++#optimization parameters
++max_solver_time: 0.04
++max_num_iterations: 8
++keyframe_parallax: 10.0
++
++###########################################################################################################################
++# TartanAir IMU (acc.npy/gyro.npy) is ideal ground truth (spline-differentiated pose), not a real
++# noisy sensor. DO NOT shrink these to match the (near-zero) true noise: in VINS/ESVIO they are the
++# optimizer WEIGHTS on the IMU preintegration residual, so tiny values make the solver trust the IMU
++# almost absolutely and effectively discard the visual/event constraints. Tried that first
++# (acc_n 0.01 / gyr_n 0.001 / acc_w 1e-4 / gyr_w 1e-6, see .bak_tight_imu) on GothicIsland P007:
++# init settled on scale 0.48 with gravity ~15 deg off, the ~2.5 m/s^2 leak integrated freely, and the
++# estimate diverged to 31 km over 107 s. Values below are the MVSEC defaults, which are known to work.
++acc_n: 0.1
++gyr_n: 0.025
++acc_w: 0.001
++gyr_w: 2.0e-5
++g_norm: 9.8
++
++###########################################################################################################################
++#unsynchronization parameters
++estimate_td: 0                      # synthetic data - camera/imu/event timestamps are exact
++td: 0.0
++
++#rolling shutter parameters
++rolling_shutter: 0
++rolling_shutter_tr: 0
++
++###########################################################################################################################
++#loop closure parameters
++loop_closure: 1
++
++loop_closure_topic: "/tartanair/left/image_raw"
++load_previous_pose_graph: 0
++fast_relocalization: 0
++
++#visualization parameters
++save_image: 1
++visualize_imu_forward: 1
++visualize_camera_size: 0.4
++save_loop_match: 0
+diff -ruN --exclude=.git --exclude=CATKIN_IGNORE --exclude=build --exclude=devel --exclude=logs upstream/config/esvio_tartanair/esvio.yaml.bak_tight_imu baseline/config/esvio_tartanair/esvio.yaml.bak_tight_imu
+--- upstream/config/esvio_tartanair/esvio.yaml.bak_tight_imu	1970-01-01 02:00:00
++++ baseline/config/esvio_tartanair/esvio.yaml.bak_tight_imu	2026-09-01 16:07:44
+@@ -0,0 +1,181 @@
++%YAML:1.0
++
++#common parameters
++imu_topic: "/tartanair/imu"
++
++event_left_topic: "/tartanair/left/events"
++event_right_topic: "/tartanair/right/events"
++
++image_left_topic: "/tartanair/left/image_raw"
++image_right_topic: "/tartanair/right/image_raw"
++
++system_mode: 1 # 0 for ESIO, 1 for ESVIO
++
++output_path: "/root/esvio_bags/output"
++
++###########################################################################################################################
++
++#camera calibration
++cam_left_calib: "cam0_esvio.yaml"
++cam_right_calib: "cam1_esvio.yaml"
++
++#event calibration
++event_left_calib: "event0_esvio.yaml"
++event_right_calib: "event1_esvio.yaml"
++
++image_width: 640
++image_height: 640
++
++event_width: 640
++event_height: 640
++
++###########################################################################################################################
++# Transformation between imu and left cam/event
++# TartanAir V2 docs + empirical check (ori_global/pos_global vs left-cam pose, exact to float
++# precision): the IMU frame is IDENTICAL to the left camera frame. Identity/zero below is measured,
++# not assumed.
++
++estimate_extrinsic: 0   # accurate extrinsic known - trust it, don't optimize around it
++
++extrinsicRotation: !!opencv-matrix
++   rows: 3
++   cols: 3
++   dt: d
++   data: [1.0, 0.0, 0.0,
++          0.0, 1.0, 0.0,
++          0.0, 0.0, 1.0]
++extrinsicTranslation: !!opencv-matrix
++   rows: 3
++   cols: 1
++   dt: d
++   data: [0.0, 0.0, 0.0]
++
++extrinsicRotation_event: !!opencv-matrix
++   rows: 3
++   cols: 3
++   dt: d
++   data: [1.0, 0.0, 0.0,
++          0.0, 1.0, 0.0,
++          0.0, 0.0, 1.0]
++extrinsicTranslation_event: !!opencv-matrix
++   rows: 3
++   cols: 1
++   dt: d
++   data: [0.0, 0.0, 0.0]
++
++T_camera_imu: 1
++T_event_imu: 1
++
++###########################################################################################################################
++# Transformation between right and left camera, left to right.
++# Computed empirically from ArchVizTinyHouseDay/P000's lcam_front/rcam_front ground-truth pose
++# (right_T_left, i.e. p_right = Rrl @ p_left + Trl). Rigid to float precision across all 11500
++# samples: Rrl == Identity, Trl == [0, -0.25, 0] (matches the documented 0.25m baseline exactly).
++
++Rrl: !!opencv-matrix
++   rows: 3
++   cols: 3
++   dt: d
++   data: [1.0, 0.0, 0.0,
++          0.0, 1.0, 0.0,
++          0.0, 0.0, 1.0]
++
++Trl: !!opencv-matrix
++   rows: 3
++   cols: 1
++   dt: d
++   data: [0.0, -0.25, 0.0]
++
++body_T_cam1: !!opencv-matrix # right camera to imu (imu == left cam here)
++   rows: 4
++   cols: 4
++   dt: d
++   data: [1.0, 0.0, 0.0, 0.0,
++          0.0, 1.0, 0.0, 0.25,
++          0.0, 0.0, 1.0, 0.0,
++          0.0, 0.0, 0.0, 1.0]
++
++Rrl_event: !!opencv-matrix
++   rows: 3
++   cols: 3
++   dt: d
++   data: [1.0, 0.0, 0.0,
++          0.0, 1.0, 0.0,
++          0.0, 0.0, 1.0]
++
++Trl_event: !!opencv-matrix
++   rows: 3
++   cols: 1
++   dt: d
++   data: [0.0, -0.25, 0.0]
++
++body_T_event1: !!opencv-matrix # right event cam to imu
++   rows: 4
++   cols: 4
++   dt: d
++   data: [1.0, 0.0, 0.0, 0.0,
++          0.0, 1.0, 0.0, 0.25,
++          0.0, 0.0, 1.0, 0.0,
++          0.0, 0.0, 0.0, 1.0]
++
++###########################################################################################################################
++#time surface map
++ignore_polarity: 0
++decay_ms: 20
++median_blur_kernel_size: 0
++feature_filter_threshold: 0.01
++
++#feature tracker parameters
++TS_LK_threshold: 128.0
++max_cnt: 150
++max_cnt_img: 150
++min_dist: 10
++min_dist_img: 10
++freq: 15
++F_threshold: 1.0
++show_track: 1
++flow_back: 1
++equalize: 0
++fisheye: 0
++Num_of_thread: 2
++
++Do_motion_correction: 1
++
++###########################################################################################################################
++#optimization parameters
++max_solver_time: 0.04
++max_num_iterations: 8
++keyframe_parallax: 10.0
++
++###########################################################################################################################
++# TartanAir IMU (acc.npy/gyro.npy) is ideal ground truth (spline-differentiated pose), not a real
++# noisy sensor -- these noise terms are set small relative to the MVSEC defaults to reflect that,
++# not measured from the (near-zero) true noise. They mainly serve as optimizer regularization.
++acc_n: 0.01
++gyr_n: 0.001
++acc_w: 1.0e-4
++gyr_w: 1.0e-6
++g_norm: 9.8
++
++###########################################################################################################################
++#unsynchronization parameters
++estimate_td: 0                      # synthetic data - camera/imu/event timestamps are exact
++td: 0.0
++
++#rolling shutter parameters
++rolling_shutter: 0
++rolling_shutter_tr: 0
++
++###########################################################################################################################
++#loop closure parameters
++loop_closure: 1
++
++loop_closure_topic: "/tartanair/left/image_raw"
++load_previous_pose_graph: 0
++fast_relocalization: 0
++
++#visualization parameters
++save_image: 1
++visualize_imu_forward: 1
++visualize_camera_size: 0.4
++save_loop_match: 0
+diff -ruN --exclude=.git --exclude=CATKIN_IGNORE --exclude=build --exclude=devel --exclude=logs upstream/config/esvio_tartanair/event0_esvio.yaml baseline/config/esvio_tartanair/event0_esvio.yaml
+--- upstream/config/esvio_tartanair/event0_esvio.yaml	1970-01-01 02:00:00
++++ baseline/config/esvio_tartanair/event0_esvio.yaml	2026-08-31 17:41:56
+@@ -0,0 +1,17 @@
++%YAML:1.0
++---
++
++model_type: PINHOLE
++camera_name: camera
++image_width: 640
++image_height: 640
++distortion_parameters:
++   k1: 0.0
++   k2: 0.0
++   p1: 0.0
++   p2: 0.0
++projection_parameters:
++   fx: 320.0
++   fy: 320.0
++   cx: 320.0
++   cy: 320.0
+diff -ruN --exclude=.git --exclude=CATKIN_IGNORE --exclude=build --exclude=devel --exclude=logs upstream/config/esvio_tartanair/event1_esvio.yaml baseline/config/esvio_tartanair/event1_esvio.yaml
+--- upstream/config/esvio_tartanair/event1_esvio.yaml	1970-01-01 02:00:00
++++ baseline/config/esvio_tartanair/event1_esvio.yaml	2026-08-31 17:41:56
+@@ -0,0 +1,17 @@
++%YAML:1.0
++---
++
++model_type: PINHOLE
++camera_name: camera
++image_width: 640
++image_height: 640
++distortion_parameters:
++   k1: 0.0
++   k2: 0.0
++   p1: 0.0
++   p2: 0.0
++projection_parameters:
++   fx: 320.0
++   fy: 320.0
++   cx: 320.0
++   cy: 320.0

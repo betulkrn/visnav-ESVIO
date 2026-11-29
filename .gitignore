@@ -1,0 +1,11 @@
+# Container images: attached to the GitHub release (too large for git); the .sha256 files are tracked
+*.tar.gz
+*.tar.gz.part
+# Run outputs and local scratch
+runs/
+tools/eval/.venv/
+__pycache__/
+*.pyc
+.DS_Store
+~$*
+*.part-*

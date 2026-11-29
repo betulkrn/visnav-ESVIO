@@ -1,0 +1,56 @@
+<launch>
+    <!-- ESIO ablation (MVSEC), headless: events + IMU, no images.
+         Counterpart: esvio_mvsec_headless.launch; only the image branch is disabled.
+
+         Config esvio_esio_upstream.yaml: upstream's own ESIO settings (4 threads, motion
+         correction off, IMU noise doubled). Sibling: esvio_mvsec_esio_headless.launch
+         (ESVIO settings, single-variable arm).
+
+         How images are disabled (checked in code):
+           1) stereo_image_tracker node is not started.
+           2) stereo_esio_estimator instead of stereo_esvio_estimator
+              (esvio_estimator/CMakeLists.txt:63, separate upstream target).
+           3) config: esvio_esio_upstream.yaml -> system_mode: 0 (parameters.cpp:300 ESIO branch)
+              and loop_closure: 0 (otherwise pose_graph subscribes to images via
+              loop_closure_topic, pose_graph_node.cpp:611).
+
+         pose_graph remaps: pose_graph subscribes to hard-coded /stereo_esvio_estimator/*
+         topics (pose_graph_node.cpp:609-615); the ESIO node has a different name. The result
+         CSV is written by the estimator (parameters.cpp:86), so evaluation works without the
+         remap; remapped to keep both arms structurally identical.
+
+         Run:
+           bash /ws/scripts/run_esvio.sh <bag> <rate> /ws/launch/esvio_mvsec_esio_upstream_headless.launch EXP-<id>
+    -->
+
+    <arg name="config_path" default = "/ws/config/esvio_mvsec/esvio_esio_upstream.yaml" />
+    <arg name="esvio_path"  default = "/ws/config/esvio_mvsec/" />
+
+    <node name="stereo_event_tracker" pkg="feature_tracker" type="stereo_event_tracker" output="screen" respawn="true">
+        <param name="config_file" type="string" value="$(arg config_path)" />
+        <param name="esvio_folder" type="string" value="$(arg esvio_path)" />
+    </node>
+
+    <!-- stereo_image_tracker intentionally absent (the whole point of the ablation). -->
+
+    <node name="stereo_esio_estimator" pkg="esvio_estimator" type="stereo_esio_estimator" output="screen" respawn="true">
+       <param name="use_stereo_correction" type="bool" value="true"/>
+       <param name="opt_verbose" type="bool" value="false"/>
+       <param name="config_file" type="string" value="$(arg config_path)" />
+       <param name="esvio_folder" type="string" value="$(arg esvio_path)" />
+    </node>
+
+    <node name="pose_graph" pkg="pose_graph" type="pose_graph" output="screen" respawn="true">
+        <remap from="/stereo_esvio_estimator/imu_propagate"     to="/stereo_esio_estimator/imu_propagate" />
+        <remap from="/stereo_esvio_estimator/odometry"          to="/stereo_esio_estimator/odometry" />
+        <remap from="/stereo_esvio_estimator/keyframe_pose"     to="/stereo_esio_estimator/keyframe_pose" />
+        <remap from="/stereo_esvio_estimator/keyframe_point"    to="/stereo_esio_estimator/keyframe_point" />
+        <remap from="/stereo_esvio_estimator/extrinsic"         to="/stereo_esio_estimator/extrinsic" />
+        <remap from="/stereo_esvio_estimator/relo_relative_pose" to="/stereo_esio_estimator/relo_relative_pose" />
+        <param name="config_file" type="string" value="$(arg config_path)" />
+        <param name="visualization_shift_x" type="int" value="0" />
+        <param name="visualization_shift_y" type="int" value="0" />
+        <param name="skip_cnt" type="int" value="0" />
+        <param name="skip_dis" type="double" value="0" />
+    </node>
+</launch>

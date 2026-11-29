@@ -1,0 +1,1 @@
+0.002981   ATE SE3 RMSE [m], 10 pose pairs, evo --align --t_max_diff 0.02 (independent Umeyama check: same value)
