@@ -103,7 +103,7 @@ def collect(root, exp):
             pass
     # commit.txt (written on the host by rerun.sh at the START of the campaign) is the
     # authoritative commit: meta.json git_hash was read inside the container and can
-    # be null or name a later commit made during the run (results-notes A2c).
+    # be null or name a later commit made during the run.
     # DIRTY flag: meta.json git_dirty covers the whole repo (also docs/, tools/);
     # commit.txt dirty_run (rerun.sh) covers only scripts/launch/config/src/docker -- use that.
     ctxt = os.path.join(d, "commit.txt")

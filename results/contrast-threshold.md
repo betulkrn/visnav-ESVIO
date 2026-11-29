@@ -115,7 +115,7 @@ It differs from the current 1.03 by 2.1x, i.e. a measurable difference.
 The event count grows roughly as `1/C`, but because pixels that never trigger at a high
 threshold become active, it is in practice **super-linear**: in archviz,
 C 1.2484 -> 0.1792 (a 7x decrease) increased the event count **11.3x**
-([esim-validation.md](esim-validation.md) 5.2).
+([esim-validation.md](esim-validation.md), arms B and B').
 
 On TartanGround downtown-p2000, C = 1.03 -> 275 M events/camera, 1.22 GB h5,
 8.26 GB bag. **C = 0.20 was never measured:** no C = 0.20 conversion was run, and the

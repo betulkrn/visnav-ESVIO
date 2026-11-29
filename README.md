@@ -241,7 +241,7 @@ was in range. Judge a setup on several runs, especially on TartanGround.
 path length, SE3 alignment) on MVSEC: 0.94 % (indoor_flying1) and 1.00 % (indoor_flying2). Computed
 here as ATE mean / GT path (the paper does not define the normalization), this setup gives 1.45-1.87 %
 (indoor_flying1, n = 6) and 1.77-2.11 % (indoor_flying2, n = 3); per-run values are in
-`results/results.md`, section 7a.
+`results/results.md` (Notes, "MVSEC: comparison with the published MPE").
 The `% of path` columns in this README and in `results/results.md` use **ATE RMSE / GT path length**,
 which is larger than MPE for the same run (indoor_flying1: 1.63-2.07 %). Do not compare one with the
 other.
